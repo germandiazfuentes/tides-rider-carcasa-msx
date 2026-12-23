@@ -33,3 +33,15 @@ Sin AMS: no imprimir los insertos; el grabado (0,6 mm) se puede pintar.
 2. PCB en la base con 3 M3x6. Poner separador y USebio.
 3. Encajar las placas sobre los conectores, desde fuera.
 4. Bajar la tapa en vertical y atornillar por debajo.
+
+## Antes de imprimir: comprobar los taladros con papel
+`plantilla_base_A4.pdf` es la base a escala 1:1 (el PNG es la misma imagen a 600 ppp).
+
+1. Imprimir en A4 horizontal a «tamaño real» o 100 %, nunca «ajustar a la página».
+2. Medir las dos reglas de la hoja: deben dar 100 mm. Si no, la hoja no sirve.
+3. Poner la placa encima, componentes hacia arriba y joysticks hacia «FRONTAL», alineada con la línea azul discontinua.
+4. Los seis taladros con cruz deben quedar centrados en los agujeros de la placa, y ninguna patilla soldada debe caer sobre los cuatro círculos sin cruz (apoyos).
+
+Negro: `base.stl`. Azul: borde y taladros del PCB según el STEP. Las zonas grises son orientativas; VGA y slots, aproximados. La hoja no comprueba alturas.
+
+Si se modifica la base, `python plantilla.py` vuelve a generar la plantilla.
