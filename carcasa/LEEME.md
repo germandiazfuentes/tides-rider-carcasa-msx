@@ -6,22 +6,28 @@ Versión para **PROTO3 (2023)** con USebio y el módulo microSD montado en CN5, 
 
 Para una placa con microSD integrada (PROTO4), sin probar: etiqueta de git `proto4-sin-probar`.
 
-## Impresión (PETG, o PLA si no se calienta; capa 0,2; 3-4 perímetros)
-| Pieza | Color | Nota |
-|---|---|---|
-| base | gris oscuro | |
-| tapa + tapa_inserto_rojo | gris oscuro / rojo | boca abajo |
-| franja_plata + inserto_negro | plata / negro | boca abajo |
-| franja_negra + inserto_rojo | negro brillo / rojo | boca abajo |
-| placa_trasera, placa_usb | negro o gris | |
-| placa_sd | negro o gris | placa_sd_ciega si no hay módulo |
-| tecla_reset | rojo | |
-| guia_luz_power / turbo | transparente | o fibra de 3 mm |
-| separador_usebio | cualquiera | no hace falta si ya usas un separador metálico de 11 mm |
-| tapa_slot_x2 | negro | imprimir 2, opcional |
+## Impresión multicolor (Bambu Lab P2S + AMS)
+Abrir **`carcasa_P2S_multicolor.3mf`** en Bambu Studio. Los textos van embutidos en las tres primeras capas de cada pieza y salen en la misma impresión, sin soportes.
 
-Multicolor (AMS): cargar pieza e inserto a la vez y aceptar "un objeto con varias partes".
-Sin AMS: no imprimir los insertos; el grabado (0,6 mm) se puede pintar.
+| Placa | Filamentos | Tiempo | Peso |
+|---|---|---|---|
+| 1 Base | 1 gris oscuro | 2 h 08 | 75 g |
+| 2 Tapa | 1 gris oscuro + 3 rojo | 2 h 47 | 106 g |
+| 3 Franja negra, plaquitas y tapas de slot | 2 negro + 3 rojo | 1 h 21 | 46 g |
+| 4 Franja plata | 4 plata + 2 negro | 35 min | 13 g |
+| 5 Tecla de reset | 3 rojo | 18 min | 1 g |
+| 6 Guías de luz | 5 transparente | 10 min | 1 g |
+
+Tiempos y pesos estimados por Bambu Studio 2.9, con PETG HF, boquilla de 0,4, capa de 0,2 y placa PEI texturizada. Solo hay tres cambios de color por placa multicolor. La placa 6 usa un quinto filamento: cambiar una bobina del AMS, o usar fibra óptica de 3 mm.
+
+Con otro filamento, cambiarlo en la lista de Bambu Studio. Conviene dejar el generador de paredes en **Arachne**: con el clásico se pierden trazos de las letras.
+
+Primero, la placa 1 y las plaquitas de la 3, para comprobar el encaje antes de la tapa.
+
+### Otras impresoras
+Las piezas sueltas están en `stl/`, ya orientadas. Los `*_inserto_*` son los textos: cargarlos junto con su pieza como un objeto con varias partes. Con un solo color, no imprimirlos y pintar el grabado (0,6 mm). Hacen falta 2 de `tapa_slot_x2`, y `placa_sd_ciega` es para montajes sin módulo microSD.
+
+`python proyecto_3mf.py salida.3mf` vuelve a generar el proyecto.
 
 ## Tornillería
 - 4 x M3x6: PCB a la base (delantero derecho, trasero derecho y los dos junto a los slots)

@@ -96,14 +96,14 @@ def make_lid():
     # joysticks
     for cx in (21.09,57.54): l = l.cut(box(cx-JOY_W/2,cx+JOY_W/2,-80,-69,-1,JOY_TOP))
     l = l.cut(box(2,76.6,-80,YF+1.2,-1,18.4))
-    l = l.cut(ftxt("JOY 2",3.2,21.09,21.2,YF,.5)).cut(ftxt("JOY 1",3.2,57.54,21.2,YF,.5))
     # rejilla estilo Sony
     l = l.cut(union([box(a,c,yy-1.2,yy+1.2,10,60) for yy in range(-25,16,5) for a,c in [(-65,-22),(-18,25),(29,72)]]))
     # hueco de slots y anclajes de la franja
     l = l.cut(box(-32.4,85.4,21.8,70.1,15,60))
     for p in PEG["plata"]+PEG["negra"]: l = l.cut(cyl(p,7.2,15,60))
     ink = union([box(-65,90,-33.2,-31.4,0,60), txt("MSX2+",9,90,-42,"right"),
-                 txt("RESET",2.8,-80.9,-36.5), txt("POWER",2.4,86.5,14.3), txt("TURBO",2.4,86.5,-9.6)])
+                 txt("RESET",5,-80.9,-37.4),
+                 txt("POWER",4.7,85.8,13.2), txt("TURBO",4.7,85.8,-10.6), txt("JOY 2",5.2,21.09,-67.6), txt("JOY 1",5.2,57.54,-67.6)])
     ink = ink.intersect(under()).cut(under(-.6))
     return l.cut(ink), ink
 
@@ -124,7 +124,7 @@ def make_hood():
         for p in PEG[n]: q = q.cut(cyl(p,2.6,0,HOOD_Z-1))
         out[n]=q
     slab = box(-200,200,-200,200,HOOD_Z-.6,HOOD_Z)
-    ip = union([txt("TIDES RIDER",6.4,-73.5,60), box(-97.3,-49.7,53,53.9,0,60), txt("MSX2+ TURBO COMPUTER",3.1,-73.5,48.4)]).intersect(slab)
+    ip = union([txt("TIDES RIDER",6.4,-73.5,60), box(-97.3,-49.7,53,53.9,0,60), txt("MSX2+ TURBO",5,-73.5,47.4)]).intersect(slab)
     ir = union([txt("1",6,90.7,SLOT_Y[0]), txt("2",6,90.7,SLOT_Y[1]), box(-40.5,-39,24,70,0,60), box(-37.8,-36.3,24,70,0,60)]).intersect(slab)
     return out["plata"].cut(ip), ip, out["negra"].cut(ir), ir
 
@@ -139,7 +139,9 @@ def make_plates():
     P["placa_sd"]=plate("sd").cut(box(-110,-80,-24.6,-4.2,2.8,13.2))
     P["placa_sd_ciega"]=plate("sd")
     zc=USB_Z+5.65
-    P["placa_usb"]=plate("usb").cut(box(-69.22-8.1,-69.22+8.1,-80,-60,zc-5.3,zc+5.2)).cut(ftxt("USB",4,-69.22,7,IYF-POCK+.1,.6))
+    P["placa_usb"]=plate("usb").cut(box(-69.22-8.1,-69.22+8.1,-80,-60,zc-5.3,zc+5.2))
+    t=ftxt("USB",5.5,-69.22,7,IYF-POCK+.1,.6).intersect(box(-90,-50,IYF-POCK+.1,-60,0,20))
+    P["placa_usb"]=P["placa_usb"].cut(t); P["placa_usb_inserto_rojo"]=t
     return P
 def make_small():
     S={}; x,y=RST; zt=deck(y)+1.8; zc=deck(y)-T-8

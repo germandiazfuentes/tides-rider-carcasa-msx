@@ -5,6 +5,7 @@ Carcasa para imprimir en 3D inspirada en el Philips VG-8020. Para la revisión P
 ![Vista frontal](carcasa/vistas/front.png)
 
 - [`carcasa/LEEME.md`](carcasa/LEEME.md): impresión, tornillería y montaje
+- [`carcasa/carcasa_P2S_multicolor.3mf`](carcasa/carcasa_P2S_multicolor.3mf): proyecto multicolor para Bambu Studio (P2S + AMS)
 - `carcasa/stl/`: piezas orientadas para imprimir
 - `carcasa/carcasa.py`: modelo paramétrico (CadQuery)
 - `tides-rider.step`, `usb_adapter.step`: modelos de las placas usados como referencia, de sus autores
