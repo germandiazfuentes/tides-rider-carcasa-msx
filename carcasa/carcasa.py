@@ -1,4 +1,4 @@
-"""Carcasa estilo MSX (Philips VG-8020) para Tides-Rider + USebio.
+"""Carcasa estilo MSX (Philips VG-8020) para Tides-Rider PROTO3 (2023) + USebio + modulo microSD en CN5.
 Coordenadas = STEP de la placa: origen en el centro, X derecha, Y hacia atras, Z=0 cara inferior del PCB.
 Uso:  python carcasa.py            -> genera stl/ y carcasa_montada.step
 """
@@ -6,7 +6,6 @@ import math, os, sys
 import cadquery as cq
 
 # ---------------- PARAMETROS AJUSTABLES ----------------
-INTERRUPTOR = False       # True si la placa lleva interruptor lateral (SW2)
 USB_GAP   = 11.0          # separacion entre Tides-Rider y USebio (mm): MEDIR y ajustar
 CART_W, CART_T = 113.5, 19.0   # hueco de cartucho (cartucho tipico 111 x 17)
 HOLGURA   = 0.2           # holgura de placas insertables
@@ -15,16 +14,16 @@ JOY_W, JOY_TOP = 33.6, 15.8    # hueco de cada joystick
 FUENTE    = "Arial"
 # -------------------------------------------------------
 PCB_T = 1.51
-XL, XR, YF, YB = -92.45, 97.0, -73.4, 73.4        # exterior
-IXL, IXR, IYF, IYB = -89.55, 94.6, -70.5, 70.5    # interior
+XL, XR, YF, YB = -104.0, 97.0, -73.4, 73.4        # exterior
+IXL, IXR, IYF, IYB = -101.1, 94.6, -70.5, 70.5    # interior
 ZB, ZF = -7.4, -5.0                               # base: cara inferior / suelo
 T = 2.4                                           # grosor del techo
 K = math.tan(math.radians(2.5)); Z0 = 27.5        # techo en cuna
 HOOD_Y, HOOD_Z, SPLIT = 20.4, 38.0, -43.0         # franja trasera
 SLOT_X, SLOT_Y = 26.5, (33.15, 58.55)
 H_FL, H_FR, H_RR = (-82.55,-63.5), (82.55,-63.5), (82.55,63.5)
-H_ML = (-76.58,-6.73); H_SL = [(-20.26,33.15),(-20.26,58.55)]
-SIDE = [(93.2,-60),(93.2,60)]
+H_SL = [(-20.26,33.15),(-20.26,58.55)]
+SIDE = [(93.2,-60),(93.2,60),(-97.7,-60),(-97.7,60)]   # tornillos de la tapa, fuera del PCB
 USB_Z = PCB_T + USB_GAP                           # cara inferior USebio
 deck = lambda y: Z0 + (y-YF)*K
 
@@ -45,9 +44,7 @@ def union(l):
     return r
 
 # ventanas con placa insertable: (eje, a0, a1, ztop)  a = X o Y del cajeado
-WIN = dict(trasera=("yb",-88.7,-28.0,18.0), interruptor=("xl",37.8,59.0,12.0),
-           sd=("xl",-34.5,-9.0,13.0), usb=("yf",-82.0,-56.5,24.4))
-if not INTERRUPTOR: del WIN["interruptor"]
+WIN = dict(trasera=("yb",-88.7,-28.0,18.0), sd=("xl",-28.0,-1.0,16.0), usb=("yf",-82.0,-56.5,24.4))
 LIP, POCK = 1.1, 1.8
 def wbox(n, grow=0., depth=(0,POCK), z=(0,None), top=0.):
     s,a0,a1,zt=WIN[n]; a0-=grow; a1+=grow; z1=(zt+top) if z[1] is None else z[1]
@@ -62,34 +59,33 @@ def make_base():
     tg = rbox(IXL-1.1,IXR+1.0,IYF-1.1,IYB+1.1,-1,1.4,3.2).cut(rbox(IXL,IXR,IYF,IYB,-2,3,2.1))
     for n in WIN: tg = tg.cut(wbox(n,grow=.5,depth=(-1,4),z=(0,5)))
     tg = tg.cut(box(3.5,75.2,-80,-69,0,5))
-    for p in SIDE: tg = tg.cut(box(88,99,p[1]-4.5,p[1]+4.5,0,5))
+    for p in SIDE: tg = tg.cut(box(p[0]-5.5,p[0]+5.5,p[1]-4.5,p[1]+4.5,0,5))
     b = b.union(tg)
     for n in WIN:   # labio que sujeta cada placa por abajo
         b = b.union(wbox(n,grow=-1.8,depth=(POCK+.05,POCK+LIP),z=(-1,1.4)))
-    for p,d in [(H_FL,8),(H_FR,8),(H_ML,6),(H_RR,7.5)]+[(p,8) for p in H_SL]+[(p,7.6) for p in SIDE]:
+    for p,d in [(H_FL,8),(H_FR,8),(H_RR,7.5)]+[(p,8) for p in H_SL]+[(p,7.6) for p in SIDE]:
         b = b.union(cyl(p,d,ZF-.5,0))
-    for p in [H_FL,H_FR,H_ML]+SIDE: b = b.union(cyl(p,10,ZF-.5,-2.6))   # zocalo alrededor del avellanado
+    for p in [H_FL]+SIDE: b = b.union(cyl(p,10,ZF-.5,-2.6))   # zocalo alrededor del avellanado
     for p in [(-86,66.3),(78,46),(-9,46),(0,-66.5)]: b = b.union(cyl(p,4.5,ZF-.5,0))
     b = b.intersect(rbox(XL,XR,YF,YB,ZB,5,5))
     b = b.cut(union([box(x0,x1,y-1.2,y+1.2,ZB-1,ZF+.01) for y in range(-44,24,6) for x0,x1 in [(-64,-30),(-12,22),(28,70)]]))
-    for p in [H_FL,H_FR,H_ML]+SIDE:
-        b = b.cut(cyl(p,3.4,ZB-1,1)).cut(cyl(p,6.2 if p!=H_ML else 6.2,ZB-1,ZB+3))
-    for p in [H_RR]+H_SL: b = b.cut(cyl(p,PILOTO,ZB+1,1))
-    for x in (-72,78):
+    for p in [H_FL]+SIDE:
+        b = b.cut(cyl(p,3.4,ZB-1,1)).cut(cyl(p,6.2,ZB-1,ZB+3))
+    for p in [H_FR,H_RR]+H_SL: b = b.cut(cyl(p,PILOTO,ZB+1,1))
+    for x in (-84,78):
         for y in (-56,56): b = b.cut(cyl((x,y),10.4,ZB-1,ZB+.8))   # patas de goma 10 mm
     return b
 
-PEG = {"plata":[(-84,29),(-84,62),(-50,29),(-50,62)], "negra":[(-38,29),(-38,62),(90,29),(90,46)]}
+PEG = {"plata":[(-88,30),(-88,62),(-50,29),(-50,62)], "negra":[(-38,29),(-38,62),(90,29),(90,46)]}
 LEDS = [(80.5,18.4),(80.5,-5.33)]; RST=(-80.9,-27.18)
 def make_lid():
     l = rbox(XL,XR,YF,YB,0,60,5).intersect(under())
     l = l.cut(rbox(IXL,IXR,IYF,IYB,-1,60,2.1).intersect(under(-T)))
-    bos = [cyl(p,7.6,0,40) for p in SIDE]+[cyl(H_FR,7,PCB_T+.1,40),cyl(H_ML,6,PCB_T+.1,40),cyl(H_FL,7,USB_Z+PCB_T+.1,40)]
+    bos = [cyl(p,7.6,0,40) for p in SIDE]
     bos += [cyl(p,5.6,9,40) for p in LEDS]
     x,y=RST; bos.append(box(x-6.4,x+6.4,y-6.4,y+6.4,deck(y)-T-8,40))
     l = l.union(union(bos).intersect(under(-1)))
-    for p in SIDE+[H_FR,H_ML]: l = l.cut(cyl(p,PILOTO,-1,14))
-    l = l.cut(cyl(H_FL,PILOTO,10,24))
+    for p in SIDE: l = l.cut(cyl(p,PILOTO,-1,14))
     for p in LEDS: l = l.cut(cyl(p,3.3,0,60))
     l = l.cut(box(x-5,x+5,y-5,y+5,5,60))
     # rebaje de lengueta y ventanas
@@ -128,7 +124,7 @@ def make_hood():
         for p in PEG[n]: q = q.cut(cyl(p,2.6,0,HOOD_Z-1))
         out[n]=q
     slab = box(-200,200,-200,200,HOOD_Z-.6,HOOD_Z)
-    ip = union([txt("TIDES RIDER",5.4,-67.8,60), box(-88,-47.6,53.6,54.4,0,60), txt("MSX2+ TURBO COMPUTER",2.6,-67.8,49.5)]).intersect(slab)
+    ip = union([txt("TIDES RIDER",6.4,-73.5,60), box(-97.3,-49.7,53,53.9,0,60), txt("MSX2+ TURBO COMPUTER",3.1,-73.5,48.4)]).intersect(slab)
     ir = union([txt("1",6,90.7,SLOT_Y[0]), txt("2",6,90.7,SLOT_Y[1]), box(-40.5,-39,24,70,0,60), box(-37.8,-36.3,24,70,0,60)]).intersect(slab)
     return out["plata"].cut(ip), ip, out["negra"].cut(ir), ir
 
@@ -137,19 +133,18 @@ def plate(n):       # 2.2 mm de grosor: queda atrapada entre el PCB y el labio d
 def make_plates():
     P={}
     r=plate("trasera")
-    r=r.cut(box(-85.95,-76.35,60,80,1.4,13.6)).cut(box(-59.05-15.9,-59.05+15.9,60,80,1.4,14.9))
+    r=r.cut(box(-85.95,-76.35,60,80,1.4,13.6)).cut(box(-75.2,-42.1,60,80,1.4,15.2))
     r=r.cut(cq.Workplane("XZ",origin=(-35.73,80,8)).circle(4.6).extrude(20))
     P["placa_trasera"]=r
-    if INTERRUPTOR: P["placa_interruptor"]=plate("interruptor").cut(box(-99,-80,39.9,56.9,1.3,8.6))
-    P["placa_sd"]=plate("sd").cut(box(-99,-80,-30.5,-13,1.3,10))
+    P["placa_sd"]=plate("sd").cut(box(-110,-80,-24.6,-4.2,2.8,13.2))
     P["placa_sd_ciega"]=plate("sd")
     zc=USB_Z+5.65
-    P["placa_usb"]=plate("usb").cut(box(-69.22-8.1,-69.22+8.1,-80,-60,zc-4.9,zc+4.7)).cut(ftxt("USB",4,-69.22,7,IYF-POCK+.1,.6))
+    P["placa_usb"]=plate("usb").cut(box(-69.22-8.1,-69.22+8.1,-80,-60,zc-5.3,zc+5.2)).cut(ftxt("USB",4,-69.22,7,IYF-POCK+.1,.6))
     return P
 def make_small():
     S={}; x,y=RST; zt=deck(y)+1.8; zc=deck(y)-T-8
     S["tecla_reset"]=(box(x-4.7,x+4.7,y-4.7,y+4.7,zc-1,zt).edges("|Z").fillet(1).faces(">Z").edges().chamfer(.6)
-        .union(box(x-6.2,x+6.2,y-6.2,y+6.2,zc-1.5,zc-.3)).union(cyl((x,y),5,6.2,zc)))
+        .union(box(x-6.2,x+6.2,y-6.2,y+6.2,zc-1.5,zc-.3)).union(cyl((x,y),4,6.2,zc)))
     S["separador_usebio"]=cyl(H_FL,6.5,PCB_T,USB_Z).cut(cyl(H_FL,3.4,0,40))
     for i,(p,n) in enumerate(zip(LEDS,("power","turbo"))): S["guia_luz_"+n]=cyl(p,3.0,3.2,deck(p[1])-.1)
     w,t=CART_W/2-.25,CART_T/2-.25; sy=SLOT_Y[0]
@@ -172,7 +167,7 @@ def orient(n,s):    # orientacion de impresion, sin soportes
     elif n.startswith("franja"): s=s.rotate((0,0,0),(1,0,0),180)
     elif n.startswith(("placa_trasera",)): s=s.rotate((0,0,0),(1,0,0),90)
     elif n.startswith("placa_usb"): s=s.rotate((0,0,0),(1,0,0),90)
-    elif n.startswith(("placa_int","placa_sd")): s=s.rotate((0,0,0),(0,1,0),-90)
+    elif n.startswith("placa_sd"): s=s.rotate((0,0,0),(0,1,0),-90)
     elif n.startswith("guia"): s=s.rotate((0,0,0),(1,0,0),90)
     elif n=="tecla_reset": s=s.rotate((0,0,0),(1,0,0),180)
     return s

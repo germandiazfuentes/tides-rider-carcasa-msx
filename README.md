@@ -1,6 +1,6 @@
 # Carcasa estilo MSX para Tides-Rider + USebio
 
-Carcasa para imprimir en 3D inspirada en el Philips VG-8020. Diseño en revisión: aún no se ha impreso ni probado.
+Carcasa para imprimir en 3D inspirada en el Philips VG-8020. Para la revisión PROTO3 (2023) con módulo microSD. Taladros comprobados con plantilla de papel; piezas aún sin imprimir.
 
 ![Vista frontal](carcasa/vistas/front.png)
 
